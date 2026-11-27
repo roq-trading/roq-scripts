@@ -6,7 +6,6 @@
 
 #include <magic_enum/magic_enum.hpp>
 #include <magic_enum/magic_enum_flags.hpp>
-#include <magic_enum/magic_enum_format.hpp>
 
 {% include 'std_includes' %}
 #include <cstdint>
@@ -38,6 +37,21 @@ struct fmt::formatter<{{ namespaces | join('::') }}::{{ name }}> {
       {{ namespaces | join('::') }}::{{ name }} const& value,
       format_context& context) const {
     using namespace std::literals;
-    return fmt::format_to(context.out(), "{}"sv, magic_enum::enum_flags_name(value));
+    auto name = [&]() -> std::string_view {
+      switch (value) {
+        using enum {{ namespaces | join('::') }}::{{ name }};
+        case UNDEFINED:
+          return "UNDEFINED"sv;
+    {%- for value in values %}
+        case {{ value.enum_value }}:
+          return "{{ value.enum_value }}"sv;
+    {%- endfor %}
+      }
+      std::abort();
+    }();
+    return fmt::format_to(
+        context.out(),
+        "{}"sv,
+        name);
   }
 };
