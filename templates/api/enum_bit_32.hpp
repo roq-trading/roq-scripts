@@ -4,6 +4,9 @@
 
 {% include 'fmt_includes' %}
 
+#include <magic_enum/magic_enum.hpp>
+#include <magic_enum/magic_enum_flags.hpp>
+
 {% include 'std_includes' %}
 #include <cstdint>
 #include <cstdlib>
@@ -19,6 +22,11 @@ enum class {{ name }} : uint32_t {  // NOLINT(performance-enum-size)
 };
 
 {% include 'namespace_end' %}
+
+template <>
+struct magic_enum::customize::enum_range<{{ namespaces | join('::') }}::{{ name }}> {
+  static constexpr bool is_flags = true;
+};
 
 template <>
 struct fmt::formatter<{{ namespaces | join('::') }}::{{ name }}> {
